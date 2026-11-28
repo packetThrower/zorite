@@ -16,6 +16,11 @@ log: <https://github.com/packetThrower/zorite/releases>.
   the last frame it drew, so it looked frozen until relaunched. The cause was
   gpui's new frame timer, which stalls after a screen change; Zorite now uses
   the older one until gpui fixes it.
+- **No more crash on a click right after the text changes.** A click or an
+  arrow key that landed before the editor had redrawn (just after following a
+  link, say) could crash the app on macOS.
+- **Long notes scroll smoothly.** Notes with thousands of lines no longer lag
+  when scrolling or take seconds to open.
 
 ## [0.15.0] - 2026-11-22
 
