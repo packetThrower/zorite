@@ -9,6 +9,14 @@ log: <https://github.com/packetThrower/zorite/releases>.
 
 ## [Unreleased]
 
+### Fixed
+
+- **No more crash on a click right after the text changes.** A click or an
+  arrow key that landed before the editor had redrawn (just after following a
+  link, say) could crash the app on macOS.
+- **Long notes scroll smoothly.** Notes with thousands of lines no longer lag
+  when scrolling or take seconds to open.
+
 ## [0.15.0] - 2026-11-22
 
 Whiteboards grow up: sticky notes, checklists, curved arrows, groups, search,
