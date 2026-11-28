@@ -156,7 +156,9 @@ there is one place to edit.
 **Crate releases** happen in each crate's own repo, independent of app releases: bump
 `version` in its `Cargo.toml` (and the requirement in any crate that depends on it),
 update the README's dependency snippet, `cargo publish` in dependency order (bidi →
-markdown → editor), then raise the requirement in this repo's `Cargo.toml`. To work on a
+markdown → editor), then push a signed tag `vX.Y.Z` on the published commit and run
+`gh release create vX.Y.Z --verify-tag --generate-notes` (the release notes are the
+crate's changelog), then raise the requirement in this repo's `Cargo.toml`. To work on a
 crate against the app before it's published, add a local `[patch.crates-io]` entry
 (`<crate> = { path = "../<crate>" }`) and don't commit it.
 `gpui` is the crates.io `gpui-pre` family, spec `"0.3"` (caret) so consumers aren't
