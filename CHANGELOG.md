@@ -11,6 +11,11 @@ log: <https://github.com/packetThrower/zorite/releases>.
 
 ### Fixed
 
+- **macOS: the window no longer stops repainting** after docking, undocking or
+  waking from a lid-close sleep. Zorite kept taking clicks and typing but showed
+  the last frame it drew, so it looked frozen until relaunched. The cause was
+  gpui's new frame timer, which stalls after a screen change; Zorite now uses
+  the older one until gpui fixes it.
 - **No more crash on a click right after the text changes.** A click or an
   arrow key that landed before the editor had redrawn (just after following a
   link, say) could crash the app on macOS.
