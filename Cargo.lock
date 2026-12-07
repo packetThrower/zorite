@@ -10637,9 +10637,9 @@ dependencies = [
 
 [[package]]
 name = "zorite-editor"
-version = "0.11.11"
+version = "0.11.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1604d4de88135d6043587a2464f45ba0c6b6dfc8c0486e2d8a4ac06941095975"
+checksum = "00c16e9f4139f9eaba538eb2e893b160ef58c1acd64079327c0b1348f5799944"
 dependencies = [
  "gpui-bidi",
  "gpui-pre",

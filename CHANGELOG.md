@@ -28,6 +28,11 @@ log: <https://github.com/packetThrower/zorite/releases>.
   "label" while editing, as the reading view already did.
 - **The lock screen's message stays inside the window.** With a wide font it ran
   off both edges; it now wraps under the title.
+- **Arrow keys walk long wrapped lines.** Down from the start of a line stuck at
+  the first point where a long line wrapped (a long line in a code block, say),
+  and Up into one from below jumped to its start (#215).
+- **A wrapped code line's box covers all of it.** The shaded box behind a code
+  block covered only the first row of a line that wrapped.
 
 ## [0.15.0] - 2026-11-22
 
