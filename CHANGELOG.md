@@ -26,6 +26,8 @@ log: <https://github.com/packetThrower/zorite/releases>.
   look the same as in a paragraph.
 - **Aliased wiki links show their label.** `[[Page|label]]` now shows just
   "label" while editing, as the reading view already did.
+- **The lock screen's message stays inside the window.** With a wide font it ran
+  off both edges; it now wraps under the title.
 
 ## [0.15.0] - 2026-11-22
 

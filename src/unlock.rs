@@ -104,6 +104,9 @@ impl Render for UnlockView {
             )
             .child(
                 div()
+                    .w(px(280.0))
+                    .text_center()
+                    .whitespace_normal()
                     .text_size(px(12.0))
                     .text_color(theme::text_tertiary())
                     .child(t!("unlock.body")),
