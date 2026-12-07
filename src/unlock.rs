@@ -5,7 +5,7 @@
 
 use gpui::{
     App, AppContext, Bounds, Context, Entity, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Render, SharedString, StatefulInteractiveElement, Styled, Subscription,
+    ParentElement, Render, SharedString, StatefulInteractiveElement, Styled, Subscription, Task,
     TitlebarOptions, Window, WindowAppearance, WindowBounds, WindowOptions, div, px, size,
 };
 use gpui_component::checkbox::Checkbox;
@@ -58,15 +58,20 @@ impl UnlockView {
             if self.remember {
                 crate::security::remember_password(&password);
             }
-            // Open the main window BEFORE retiring this one, in one deferred
-            // step: on Windows gpui exits when the window count hits zero,
-            // and the old defer ran the open AFTER the removal — a correct
-            // password closed both windows and the app (macOS survives a
-            // windowless beat, which hid the bug).
+            // Open the main window BEFORE retiring this one, and retire it only
+            // once the main window exists (`open_window` is async): on Windows
+            // gpui exits when the window count hits zero, and the old defer
+            // ran the open AFTER the removal — a correct password closed both
+            // windows and the app (macOS survives a windowless beat, which hid
+            // the bug).
             let this_window = window.window_handle();
             cx.defer(move |cx| {
-                crate::open_main_window(cx);
-                let _ = this_window.update(cx, |_, window, _| window.remove_window());
+                let open = crate::open_main_window(cx);
+                cx.spawn(async move |cx| {
+                    open.await;
+                    let _ = this_window.update(cx, |_, window, _| window.remove_window());
+                })
+                .detach();
             });
         } else {
             self.error = true;
@@ -99,6 +104,9 @@ impl Render for UnlockView {
             )
             .child(
                 div()
+                    .w(px(280.0))
+                    .text_center()
+                    .whitespace_normal()
                     .text_size(px(12.0))
                     .text_color(theme::text_tertiary())
                     .child(t!("unlock.body")),
@@ -145,10 +153,11 @@ impl Render for UnlockView {
     }
 }
 
-/// Open the unlock window (centered, fixed-size).
-pub fn open_unlock_window(cx: &mut App) {
+/// Open the unlock window (centered, fixed-size); the task finishes once it is
+/// open (or failed).
+pub fn open_unlock_window(cx: &mut App) -> Task<()> {
     let bounds = Bounds::centered(None, size(px(420.0), px(300.0)), cx);
-    if let Err(e) = cx.open_window(
+    let open = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             titlebar: Some(TitlebarOptions {
@@ -203,8 +212,11 @@ pub fn open_unlock_window(cx: &mut App) {
             let view = cx.new(|cx| UnlockView::new(window, cx));
             cx.new(|cx| Root::new(view, window, cx))
         },
-    ) {
-        log::error!("open unlock window: {e}");
-    }
-    cx.activate(true);
+    );
+    cx.spawn(async move |cx| {
+        if let Err(e) = open.await {
+            log::error!("open unlock window: {e}");
+        }
+        cx.update(|cx| cx.activate(true));
+    })
 }

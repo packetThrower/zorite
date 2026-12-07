@@ -21,6 +21,13 @@ log: <https://github.com/packetThrower/zorite/releases>.
   link, say) could crash the app on macOS.
 - **Long notes scroll smoothly.** Notes with thousands of lines no longer lag
   when scrolling or take seconds to open.
+- **Links and formatting in headings.** While editing, a heading showed a wiki
+  link's `[[ ]]` brackets and left links, code, bold and tags unstyled. They now
+  look the same as in a paragraph.
+- **Aliased wiki links show their label.** `[[Page|label]]` now shows just
+  "label" while editing, as the reading view already did.
+- **The lock screen's message stays inside the window.** With a wide font it ran
+  off both edges; it now wraps under the title.
 
 ## [0.15.0] - 2026-11-22
 

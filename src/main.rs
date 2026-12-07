@@ -52,8 +52,8 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 use gpui::{
-    App, AppContext, AssetSource, Bounds, Result, SharedString, TitlebarOptions, WindowAppearance,
-    WindowBounds, WindowDecorations, WindowOptions, px, size,
+    App, AppContext, AssetSource, Bounds, Result, SharedString, Task, TitlebarOptions,
+    WindowAppearance, WindowBounds, WindowDecorations, WindowOptions, px, size,
 };
 use gpui_component::{Root, TitleBar};
 
@@ -349,27 +349,24 @@ fn main() {
 
         match paths::pending_migration() {
             Some((source, target, total)) => start_migration(source, target, total, cx),
-            None => open_main_or_unlock(cx),
+            None => open_main_or_unlock(cx).detach(),
         }
     });
 }
 
 /// The boot gate: an encrypted database routes to the unlock screen unless a
 /// valid keychain password auto-unlocks it. Plaintext goes straight in.
-fn open_main_or_unlock(cx: &mut App) {
+fn open_main_or_unlock(cx: &mut App) -> Task<()> {
     if db::db_is_encrypted() {
         match security::keychain_password() {
             Some(pw) if db::Db::verify_key(&pw) => {
                 security::set_session_key(Some(pw));
                 security::touch_activity();
             }
-            _ => {
-                unlock::open_unlock_window(cx);
-                return;
-            }
+            _ => return unlock::open_unlock_window(cx),
         }
     }
-    open_main_window(cx);
+    open_main_window(cx)
 }
 
 /// Lock the app: wipe the session key, close every window (their in-memory
@@ -384,18 +381,24 @@ pub(crate) fn lock_now(cx: &mut App) {
     // the confirm step) leaves a keyed, open connection stashed. Locking must
     // drop it too, or the derived key outlives the lock it's protecting.
     db::clear_verified();
-    // Snapshot first, open the unlock window, THEN close the app windows —
-    // the count must never hit zero (Windows exits on the last close).
+    // Snapshot first, open the unlock window, THEN close the app windows once
+    // it exists (`open_window` is async) — the count must never hit zero
+    // (Windows exits on the last close).
     let doomed = cx.windows();
-    unlock::open_unlock_window(cx);
-    for window in doomed {
-        let _ = window.update(cx, |_, window, _| window.remove_window());
-    }
+    let unlock = unlock::open_unlock_window(cx);
+    cx.spawn(async move |cx| {
+        unlock.await;
+        for window in doomed {
+            let _ = window.update(cx, |_, window, _| window.remove_window());
+        }
+    })
+    .detach();
 }
 
-/// Open the main application window. On failure (no usable graphics device) pop a
-/// blocking dialog on Windows and bail; elsewhere log and return.
-pub(crate) fn open_main_window(cx: &mut App) {
+/// Open the main application window; the task finishes once it is open (or
+/// failed). On failure (no usable graphics device) pop a blocking dialog on
+/// Windows and bail; elsewhere log and return.
+pub(crate) fn open_main_window(cx: &mut App) -> Task<()> {
     // Reopen where the user left off (Settings → General toggle), as long as
     // the saved rect still touches a connected display; otherwise centered.
     let saved = paths::saved_window_bounds()
@@ -412,7 +415,7 @@ pub(crate) fn open_main_window(cx: &mut App) {
         Some((b, false)) => WindowBounds::Windowed(b),
         None => WindowBounds::Windowed(Bounds::centered(None, size(px(1200.0), px(800.0)), cx)),
     };
-    if let Err(err) = cx.open_window(
+    let open = cx.open_window(
         WindowOptions {
             window_bounds: Some(window_bounds),
             titlebar: Some(TitlebarOptions {
@@ -436,27 +439,32 @@ pub(crate) fn open_main_window(cx: &mut App) {
             AppView::register_window(&view, window, cx);
             cx.new(|cx| Root::new(view, window, cx))
         },
-    ) {
-        // Window creation can fail when the OS can't hand gpui a graphics device
-        // (paused driver, headless / RDP session, GPU exhaustion). Pop a
-        // blocking dialog and bail instead of activating — under
-        // `windows_subsystem = "windows"` the dialog is the only feedback, and
-        // in the headless winget validator the modal keeps the process alive
-        // past the launch test.
-        eprintln!("zorite: failed to open window: {err}");
-        #[cfg(target_os = "windows")]
-        show_window_open_error_dialog(&err);
-        return;
-    }
-    cx.activate(true);
-
-    // Boot-time update check — detection only, on the background pool. Reads the
-    // user's prefs read-only (the DB was just created/migrated by the window we
-    // opened above); respects the "Automatically check for updates" opt-out.
-    let (check, prerelease) = db::read_update_prefs(&paths::db_path());
-    if check {
-        updater::spawn_check(prerelease, cx);
-    }
+    );
+    cx.spawn(async move |cx| {
+        if let Err(err) = open.await {
+            // Window creation can fail when the OS can't hand gpui a graphics
+            // device (paused driver, headless / RDP session, GPU exhaustion).
+            // Pop a blocking dialog and bail instead of activating — under
+            // `windows_subsystem = "windows"` the dialog is the only feedback,
+            // and in the headless winget validator the modal keeps the process
+            // alive past the launch test.
+            eprintln!("zorite: failed to open window: {err}");
+            #[cfg(target_os = "windows")]
+            show_window_open_error_dialog(&err);
+            return;
+        }
+        cx.update(|cx| {
+            cx.activate(true);
+            // Boot-time update check — detection only, on the background pool.
+            // Reads the user's prefs read-only (the DB was just created/migrated
+            // by the window we opened above); respects the "Automatically check
+            // for updates" opt-out.
+            let (check, prerelease) = db::read_update_prefs(&paths::db_path());
+            if check {
+                updater::spawn_check(prerelease, cx);
+            }
+        });
+    })
 }
 
 /// Run a scheduled data move behind a small progress window, then open the main
@@ -488,59 +496,57 @@ fn start_migration(
     let view =
         cx.new(|_| migration::MigrationView::new(progress.clone(), target.display().to_string()));
     let bounds = Bounds::centered(None, size(px(460.0), px(220.0)), cx);
-    let pwin = cx
-        .open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                titlebar: Some(TitlebarOptions {
-                    title: Some("Zorite".into()),
-                    ..TitleBar::title_bar_options()
-                }),
-                app_id: Some("zorite".into()),
-                window_decorations: Some(WindowDecorations::Client),
-                ..Default::default()
-            },
-            {
-                let view = view.clone();
-                move |window, cx| {
-                    window.set_client_inset(px(10.0));
-                    // Match the app's saved theme before the first paint.
-                    let is_dark = skin.dark_only
-                        || match mode {
-                            theme::Mode::Light => false,
-                            theme::Mode::Dark => true,
-                            theme::Mode::Auto => matches!(
-                                window.appearance(),
-                                WindowAppearance::Dark | WindowAppearance::VibrantDark
-                            ),
-                        };
-                    let palette = if is_dark { skin.dark } else { skin.light };
-                    theme::apply(palette, is_dark, window, cx);
-                    cx.new(|cx| Root::new(view, window, cx))
-                }
-            },
-        )
-        .ok();
+    let open = cx.open_window(
+        WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            titlebar: Some(TitlebarOptions {
+                title: Some("Zorite".into()),
+                ..TitleBar::title_bar_options()
+            }),
+            app_id: Some("zorite".into()),
+            window_decorations: Some(WindowDecorations::Client),
+            ..Default::default()
+        },
+        {
+            let view = view.clone();
+            move |window, cx| {
+                window.set_client_inset(px(10.0));
+                // Match the app's saved theme before the first paint.
+                let is_dark = skin.dark_only
+                    || match mode {
+                        theme::Mode::Light => false,
+                        theme::Mode::Dark => true,
+                        theme::Mode::Auto => matches!(
+                            window.appearance(),
+                            WindowAppearance::Dark | WindowAppearance::VibrantDark
+                        ),
+                    };
+                let palette = if is_dark { skin.dark } else { skin.light };
+                theme::apply(palette, is_dark, window, cx);
+                cx.new(|cx| Root::new(view, window, cx))
+            }
+        },
+    );
     cx.activate(true);
 
-    let Some(pwin) = pwin else {
-        // No progress window could open — do the move synchronously, then open
-        // the main window.
-        paths::run_migration(&source, &target, &progress);
-        open_main_or_unlock(cx);
-        return;
-    };
-
-    // Move on a background thread so the bar can animate while it runs.
-    {
-        let progress = progress.clone();
-        std::thread::spawn(move || paths::run_migration(&source, &target, &progress));
-    }
-
-    // Tick the bar; once the move is done (and the window has shown for ~1s, so
-    // instant same-volume moves don't just flash), open the main window and
-    // close this one.
     cx.spawn(async move |cx| {
+        let Ok(pwin) = open.await else {
+            // No progress window could open — do the move synchronously, then
+            // open the main window.
+            paths::run_migration(&source, &target, &progress);
+            cx.update(open_main_or_unlock).await;
+            return;
+        };
+
+        // Move on a background thread so the bar can animate while it runs.
+        {
+            let progress = progress.clone();
+            std::thread::spawn(move || paths::run_migration(&source, &target, &progress));
+        }
+
+        // Tick the bar; once the move is done (and the window has shown for
+        // ~1s, so instant same-volume moves don't just flash), open the main
+        // window and close this one once the main window exists.
         let mut ticks = 0u32;
         loop {
             cx.background_executor()
@@ -549,7 +555,7 @@ fn start_migration(
             ticks += 1;
             view.update(cx, |_, cx| cx.notify());
             if progress.is_finished() && ticks >= 10 {
-                cx.update(open_main_or_unlock);
+                cx.update(open_main_or_unlock).await;
                 let _ = pwin.update(cx, |_, window, _| window.remove_window());
                 break;
             }
