@@ -151,15 +151,19 @@ no marketing. The docs site takes each crate's description from its Cargo.toml, 
 there is one place to edit.
 
 **Crate releases** happen in each crate's own repo, independent of app releases: bump
-`version` in its `Cargo.toml` (and the requirement in any crate that depends on it),
-update the README's dependency snippet, `cargo publish` in dependency order (bidi →
-markdown → editor), then push a signed tag `vX.Y.Z` on the published commit and run
+`version` in its `Cargo.toml`, update the README's dependency snippet, `cargo publish` in
+dependency order (bidi → markdown → editor), then push a signed tag `vX.Y.Z` on the published commit and run
 `gh release create vX.Y.Z --verify-tag --generate-notes --notes-file <notes>` (the
 release notes are the crate's changelog), then raise the requirement in this repo's
 `Cargo.toml`. The notes file opens like GPUI Kit's release notes: one sentence on what
 the release is, then a `## Breaking Changes` section listing each change a caller has
 to react to (a raised `gpui-pre` requirement counts), why, and a `diff` snippet of the
-caller-side change, or "None."; GitHub appends the generated PR list after it. To work on a
+caller-side change, or "None."; GitHub appends the generated PR list after it. **Crates
+move together:** a release of one crate raises the requirement to that exact version in
+every crate that depends on it (gpui-bidi → zorite-markdown, zorite-editor;
+zorite-markdown, os-spellcheck → zorite-editor), and those crates release too in the same pass, so no
+published crate pins an older sibling; this repo's `Cargo.toml` then names the latest
+version of every crate. To work on a
 crate against the app before it's published, add a local `[patch.crates-io]` entry
 (`<crate> = { path = "../<crate>" }`) and don't commit it.
 `gpui` is the crates.io `gpui-pre` family, spec `"0.3"` (caret) so consumers aren't

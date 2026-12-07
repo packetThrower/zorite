@@ -49,7 +49,7 @@ gpui_platform = { package = "gpui-pre-platform", version = "0.3", features = [
 
 [dependencies]
 # Our own markdown renderer (clickable wiki-links), packetThrower/zorite-markdown.
-zorite-markdown = "0.10.1"
+zorite-markdown = "0.10.3"
 # PDF export (src/export.rs): `markdown` parses (same crate zorite-markdown uses),
 # oxidize-pdf writes — pure Rust; with default features off it adds only a
 # handful of small crates (cipher primitives) to the tree.
@@ -67,7 +67,7 @@ resvg = { version = "0.45", default-features = false, features = ["text", "syste
 # Our structural math editor + LaTeX renderer (RaTeX port), packetThrower/ratex-gpui.
 # `editor` is on by default, but request it explicitly: zorite hosts the interactive
 # `MathEditor`, so don't silently break if that default ever changes.
-ratex-gpui = { version = "0.4.1", features = ["editor"] }
+ratex-gpui = { version = "0.4.2", features = ["editor"] }
 
 # Our own page-virtualized PDF viewer (pure-Rust hayro), packetThrower/gpui-pdf.
 # `markup` adds the text-extraction layer + highlight rendering (Logseq-style);
@@ -79,15 +79,15 @@ gpui-whiteboard = "0.6.9"
 
 # Our from-scratch text editor — replaces gpui-component's Input across the note
 # body editors (native spell-check + custom menus). packetThrower/zorite-editor.
-zorite-editor = "0.11.10"
+zorite-editor = "0.11.11"
 
 # Native OS spell-check (NSSpellChecker / ISpellChecker), feeding the editor's
 # diagnostics; a no-op on Linux. packetThrower/os-spellcheck.
-os-spellcheck = "0.2.1"
+os-spellcheck = "0.2.2"
 
 # Custom mouse cursors from below gpui (NSCursor swizzle / WM_SETCURSOR hook /
 # XCURSOR_* env) — no toolkit fork. Packs are XCursor theme dirs. packetThrower/os-cursors.
-os-cursors = "0.1.1"
+os-cursors = "0.1.2"
 
 # Mermaid diagrams: a pure-Rust mermaid → SVG renderer (zed-industries — the
 # same crate Zed's markdown preview uses; no JS/Node). We rasterize its SVG to a
