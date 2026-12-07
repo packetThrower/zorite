@@ -10,6 +10,9 @@
     flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (system:
       let
         pkgs = import nixpkgs { inherit system; };
+        # gpui-pre 0.3.16 needs Rust 1.100; nixpkgs' default is still 1.99.
+        # Drop this (back to pkgs.rustPlatform) once the default reaches 1.100.
+        rustPackages = pkgs.rustPackages_1_100;
 
         # The same derivation nixpkgs ships (nix/package.nix), built from this
         # checkout instead of the release tag. Git dependencies come from the
@@ -26,10 +29,10 @@
           builtins.head (pkgs.lib.findFirst (m: m != null) [ "0.0.0" ] hits);
         version = "${released}+git.${self.shortRev or "dirty"}";
 
-        zorite = (pkgs.callPackage ./nix/package.nix { }).overrideAttrs (old: {
+        zorite = (pkgs.callPackage ./nix/package.nix { inherit (rustPackages) rustPlatform; }).overrideAttrs (old: {
           inherit version;
           src = self;
-          cargoDeps = pkgs.rustPlatform.importCargoLock {
+          cargoDeps = rustPackages.rustPlatform.importCargoLock {
             lockFile = ./Cargo.lock;
             allowBuiltinFetchGit = true;
           };
@@ -51,7 +54,7 @@
 
         devShells.default = pkgs.mkShell {
           inputsFrom = [ zorite ];
-          packages = with pkgs; [ rustc cargo clippy rustfmt ];
+          packages = with rustPackages; [ rustc cargo clippy rustfmt ];
           # What the package puts on the binary's rpath, for `cargo run`.
           LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [
             libGL
