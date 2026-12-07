@@ -6162,9 +6162,12 @@ impl AppView {
                 cx.new(|cx| gpui_component::Root::new(v, window, cx))
             },
         );
-        if let Ok(handle) = opened {
-            view.update(cx, |this, _| this.settings_window = Some(handle));
-        }
+        cx.spawn(async move |cx| {
+            if let Ok(handle) = opened.await {
+                view.update(cx, |this, _| this.settings_window = Some(handle));
+            }
+        })
+        .detach();
     }
 
     /// Open `target` in a new top-level window — a full, independent `AppView`
@@ -6250,9 +6253,12 @@ impl AppView {
                 cx.new(|cx| gpui_component::Root::new(view, window, cx))
             },
         );
-        if let Err(err) = opened {
-            log::error!("open new window: {err}");
-        }
+        cx.spawn(async move |_| {
+            if let Err(err) = opened.await {
+                log::error!("open new window: {err}");
+            }
+        })
+        .detach();
     }
 
     /// Record a freshly-created main window in [`GlobalAppWindows`] so dragged

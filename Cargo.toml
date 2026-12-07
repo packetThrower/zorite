@@ -18,9 +18,6 @@ path = "src/main.rs"
 fps = ["dep:gpui-fps"]
 
 [workspace]
-# The vendored gpui crate (see [patch.crates-io] below) is upstream code, not
-# ours to lint or test: keep it out of `--workspace`.
-exclude = ["vendor"]
 resolver = "2"
 
 [workspace.dependencies]
@@ -78,11 +75,11 @@ ratex-gpui = { version = "0.4.1", features = ["editor"] }
 gpui-pdf = { version = "0.8.3", features = ["markup", "search", "forms"] }
 
 # Our own infinite-canvas whiteboard, packetThrower/gpui-whiteboard.
-gpui-whiteboard = "0.6.8"
+gpui-whiteboard = "0.6.9"
 
 # Our from-scratch text editor — replaces gpui-component's Input across the note
 # body editors (native spell-check + custom menus). packetThrower/zorite-editor.
-zorite-editor = "0.11.9"
+zorite-editor = "0.11.10"
 
 # Native OS spell-check (NSSpellChecker / ISpellChecker), feeding the editor's
 # diagnostics; a no-op on Linux. packetThrower/os-spellcheck.
@@ -138,7 +135,7 @@ gpui_platform = { workspace = true }
 # Widget library — GPUI Kit's styled layer (github.com/longbridge/gpui-kit;
 # we depend on it directly rather than through the `gpui-kit` facade).
 # Exact-pinned so it only moves together with the gpui-pre pin above.
-gpui-component = { version = "=0.10.0", features = [
+gpui-component = { version = "=0.13.0", features = [
     # Code-block syntax highlighting (src/highlight.rs): each feature compiles
     # in one tree-sitter grammar (~0.5-1 MB binary each) — the top languages a
     # note is likely to quote. JSON ships in the base crate already.
@@ -169,11 +166,11 @@ gpui-component = { version = "=0.10.0", features = [
 # Lucide icon SVGs (was `gpui-component-assets`). Without `.with_assets(Assets)`
 # at startup, every gpui-component icon renders as an empty rect. Pin to the
 # same version so the icon set tracks the `IconName` enum in gpui-component.
-gpui-kit-assets = "=0.10.0"
+gpui-kit-assets = "=0.13.0"
 
 # The `fps` feature's HUD (GPUI Kit's, depends on gpui only). Same gpui-pre
 # family, so it unifies with the pin above; move it with the other three.
-gpui-fps = { version = "0.10", optional = true }
+gpui-fps = { version = "0.13", optional = true }
 
 # Parse `file://` URLs into filesystem paths correctly across platforms (Windows
 # `file:///C:/…`, percent-decoding). Already in the tree via gpui.
@@ -298,15 +295,3 @@ include = ["packaging/windows/wix/main.wxs"]
 # Headless UI tests (`src/app/ui_tests.rs`): gpui's `TestAppContext` /
 # `VisualTestContext` and the `#[gpui::test]` macro.
 gpui = { workspace = true, features = ["test-support"] }
-
-# gpui's Linux text system, vendored with one fix: combining marks (Arabic and
-# Persian dots, maddas, a macron over `v`) were drawn at the pen position
-# instead of over their letter (#108). See vendor/gpui-pre-wgpu/ZORITE-PATCH.md
-# — remove this when a gpui-pre release carries the fix.
-[patch.crates-io]
-gpui-pre-wgpu = { path = "vendor/gpui-pre-wgpu" }
-# gpui's macOS platform, vendored with one fix: frames come from CVDisplayLink
-# instead of CAMetalDisplayLink, which stops delivering after a screen change
-# (dock, undock, lid sleep) and leaves the window unpainted. See
-# vendor/gpui-pre-macos/ZORITE-PATCH.md.
-gpui-pre-macos = { path = "vendor/gpui-pre-macos" }
