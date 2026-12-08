@@ -10635,7 +10635,7 @@ dependencies = [
  "sha2 0.10.9",
  "sys-locale",
  "time",
- "tiny-skia 0.11.4",
+ "tiny-skia 0.12.0",
  "trash",
  "ureq",
  "url",
