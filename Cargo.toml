@@ -86,8 +86,9 @@ zorite-editor = "0.11.13"
 os-spellcheck = "0.2.2"
 
 # Custom mouse cursors from below gpui (NSCursor swizzle / WM_SETCURSOR hook /
-# XCURSOR_* env) — no toolkit fork. Packs are XCursor theme dirs. packetThrower/os-cursors.
-os-cursors = "0.1.2"
+# XCURSOR_* env) — no toolkit fork. Packs are XCursor theme dirs; `wincur` (beta)
+# converts Windows .cur/.ani packs to them on import. packetThrower/os-cursors.
+os-cursors = { version = "0.1.3", features = ["wincur"] }
 
 # Mermaid diagrams: a pure-Rust mermaid → SVG renderer (zed-industries — the
 # same crate Zed's markdown preview uses; no JS/Node). We rasterize its SVG to a

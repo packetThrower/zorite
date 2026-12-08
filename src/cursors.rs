@@ -428,11 +428,43 @@ fn generate_theme_pack() {
     );
 }
 
+/// Beta: a Windows cursor pack — an `install.inf` naming its `.cur` / `.ani`
+/// files — converted to XCursor files, so it installs like any theme.
+fn windows_pack(path: &Path) -> Vec<(Cursor, Vec<u8>)> {
+    let files: Vec<PathBuf> = std::fs::read_dir(path)
+        .map(|entries| entries.flatten().map(|e| e.path()).collect())
+        .unwrap_or_default();
+    let Some(inf) = files
+        .iter()
+        .find(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("inf")))
+        .and_then(|p| std::fs::read(p).ok())
+    else {
+        return Vec::new();
+    };
+    // Windows file names are case-insensitive; the .inf's spelling may not
+    // match the files'.
+    let find = |name: &str| {
+        files.iter().find(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.eq_ignore_ascii_case(name))
+        })
+    };
+    os_cursors::wincur::scheme(&inf)
+        .into_iter()
+        .filter_map(|(cursor, file)| {
+            let frames = os_cursors::wincur::parse(&std::fs::read(find(&file)?).ok()?)?;
+            Some((cursor, xcursor::write(&frames)))
+        })
+        .collect()
+}
+
 /// Import a cursor theme directory into `cursors/`: validate it, copy its
 /// files (resolving symlinks — themes are full of them), and return the
 /// theme's name. Accepts raster XCursor themes (`cursors/`), theme-reactive
 /// SVG packs (`svg/` in the Bibata slot convention + a hotspot source), or
-/// both. The error string is user-facing.
+/// both — or, in beta, a Windows `.cur` / `.ani` pack. The error string is
+/// user-facing.
 pub fn import(path: &Path) -> Result<String, String> {
     let name = path
         .file_name()
@@ -460,18 +492,36 @@ pub fn import(path: &Path) -> Result<String, String> {
         .count();
     // SVGs need a hotspot source: raster twins or a hotspots.json.
     let svg_ok = svgs > 0 && (raster > 0 || path.join("hotspots.json").is_file());
-    if raster == 0 && !svg_ok {
+    let windows = if raster == 0 && !svg_ok {
+        windows_pack(path)
+    } else {
+        Vec::new()
+    };
+    if raster == 0 && !svg_ok && windows.is_empty() {
         return Err(if svgs > 0 {
             "SVG pack without hotspots — add raster cursors/ files or a hotspots.json.".into()
         } else {
-            "No usable cursors found (expected XCursor files like default, text — or an svg/ \
-             folder)."
+            "No usable cursors found (expected XCursor files like default, text — an svg/ \
+             folder — or a Windows pack with an install.inf)."
                 .into()
         });
     }
     let dst = cursors_dir().join(&name);
     if dst.exists() {
         return Err(format!("“{name}” is already installed."));
+    }
+    if !windows.is_empty() {
+        let dir = dst.join("cursors");
+        let written = std::fs::create_dir_all(&dir).and_then(|()| {
+            windows.iter().try_for_each(|(cursor, bytes)| {
+                std::fs::write(dir.join(cursor.freedesktop_name()), bytes)
+            })
+        });
+        if let Err(e) = written {
+            let _ = std::fs::remove_dir_all(&dst);
+            return Err(format!("Copy failed: {e}"));
+        }
+        return Ok(name);
     }
     let copy = |from: &Path, to: &Path| -> std::io::Result<()> {
         std::fs::create_dir_all(to)?;

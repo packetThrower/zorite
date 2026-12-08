@@ -21,9 +21,14 @@ log: <https://github.com/packetThrower/zorite/releases>.
   outlined, and a drag anywhere inside the selection moves it all.
 - **⌘-arrow keys on macOS.** ⌘← / ⌘→ go to the start or end of the line and
   ⌘↑ / ⌘↓ to the start or end of the note; add ⇧ to select.
+- **Windows cursor packs (beta).** Importing a folder with an `install.inf`
+  and `.cur` / `.ani` files adds it as a cursor theme; animated cursors move
+  on Linux and show their first frame on macOS and Windows.
 
 ### Fixed
 
+- **macOS: custom cursors stay inside Zorite.** Moving the pointer onto another
+  app's window kept Zorite's cursor until that app was clicked.
 - **macOS: the window no longer stops repainting** after docking, undocking or
   waking from a lid-close sleep. Zorite kept taking clicks and typing but showed
   the last frame it drew, so it looked frozen until relaunched. The cause was

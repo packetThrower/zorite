@@ -31,7 +31,7 @@ Cursor packs work like fonts: click **Add cursor theme…** and pick a theme
 folder, or use **Reveal cursors folder** and drop folders in yourself. The
 selection is **per-notebook** and travels with your data folder.
 
-Two pack formats are accepted (a folder can carry both):
+Two pack formats are accepted (a folder can carry both), plus Windows packs in beta:
 
 ### XCursor themes (ready-made)
 
@@ -64,6 +64,18 @@ Hotspots (the pixel that actually clicks) resolve from the pack's raster
 ```json
 { "default": [13, 5], "text": [30, 32], "pointer": [22, 8] }
 ```
+
+### Windows cursor packs (beta)
+
+A Windows cursor pack — a folder of `.cur` / `.ani` files with the
+`install.inf` that installs it — imports as a fixed-color pack: pick the
+folder that holds the `install.inf`. Zorite converts it to an XCursor theme
+on import. Animated `.ani` cursors move on Linux; macOS and Windows show
+their first frame. Windows has no counterpart for a few cursors (the
+open / closed hand), so those use the pack's move cursor unless the pack
+includes `Pan` and `Grabbing` cursors, as [Bibata](https://github.com/ful1e5/Bibata_Cursor)'s
+Windows packs do. This is beta: if a pack doesn't import, please open an
+issue.
 
 ## Platform notes
 
