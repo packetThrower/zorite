@@ -831,6 +831,8 @@ fn convert_canvas(json: &str, title: &str, conv: &mut Converter) -> Option<Strin
                 end_anchor: None,
                 bend: 0.0,
                 bend_at: 0.5,
+                bend_l: 0.0,
+                bend_r: 0.0,
             }
         } else {
             SegGeom {
@@ -844,6 +846,8 @@ fn convert_canvas(json: &str, title: &str, conv: &mut Converter) -> Option<Strin
                 end_anchor: None,
                 bend: 0.0,
                 bend_at: 0.5,
+                bend_l: 0.0,
+                bend_r: 0.0,
             }
         };
         let kind = if to_arrow || from_arrow {

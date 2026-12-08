@@ -3207,9 +3207,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-whiteboard"
-version = "0.6.9"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b9cec0fc114fae4ac04b99282f0134c9b8b2c93fe14c86dee05fda3b33e22df9"
+checksum = "509b54b754df7a122d45b6f61c41375cd18a35357b27db176b33b13c2f7121da"
 dependencies = [
  "gpui-pre",
  "log",
@@ -8003,7 +8003,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
