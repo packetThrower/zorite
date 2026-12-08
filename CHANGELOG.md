@@ -19,6 +19,8 @@ log: <https://github.com/packetThrower/zorite/releases>.
 - **Multi-select on whiteboards.** ⌘-click (Ctrl-click on Windows and Linux)
   adds or removes, ⌘A / Ctrl+A selects everything, each selected item is
   outlined, and a drag anywhere inside the selection moves it all.
+- **⌘-arrow keys on macOS.** ⌘← / ⌘→ go to the start or end of the line and
+  ⌘↑ / ⌘↓ to the start or end of the note; add ⇧ to select.
 
 ### Fixed
 
@@ -41,7 +43,8 @@ log: <https://github.com/packetThrower/zorite/releases>.
   off both edges; it now wraps under the title.
 - **Arrow keys walk long wrapped lines.** Down from the start of a line stuck at
   the first point where a long line wrapped (a long line in a code block, say),
-  and Up into one from below jumped to its start (#215).
+  and Up into one from below jumped to its start (#215). Down from a wrapped
+  line's last row could also stick, depending on the font size.
 - **Whiteboard flowcharts and mind maps follow the theme.** New ones draw in
   the theme's colors; a flowchart's arrows were hard to see on dark themes.
 - **Whiteboard menus no longer pile up.** Opening one closes the others, and a
