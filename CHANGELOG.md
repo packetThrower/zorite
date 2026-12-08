@@ -9,6 +9,17 @@ log: <https://github.com/packetThrower/zorite/releases>.
 
 ## [Unreleased]
 
+### Added
+
+- **Wavy lines on whiteboards.** A selected line has three bend dots: the
+  middle one bends it into an arc, the side ones into a wave or S.
+- **Growing mind maps.** Tab adds a child and Enter a sibling to a selected
+  node, or click the + beside it. Branches bend along their curve, and a copied
+  branch pasted onto a node grows there.
+- **Multi-select on whiteboards.** ⌘-click (Ctrl-click on Windows and Linux)
+  adds or removes, ⌘A / Ctrl+A selects everything, each selected item is
+  outlined, and a drag anywhere inside the selection moves it all.
+
 ### Fixed
 
 - **macOS: the window no longer stops repainting** after docking, undocking or
@@ -31,6 +42,10 @@ log: <https://github.com/packetThrower/zorite/releases>.
 - **Arrow keys walk long wrapped lines.** Down from the start of a line stuck at
   the first point where a long line wrapped (a long line in a code block, say),
   and Up into one from below jumped to its start (#215).
+- **Whiteboard flowcharts and mind maps follow the theme.** New ones draw in
+  the theme's colors; a flowchart's arrows were hard to see on dark themes.
+- **Whiteboard menus no longer pile up.** Opening one closes the others, and a
+  line can be clicked even where a curve's corner reaches over it.
 - **A wrapped code line's box covers all of it.** The shaded box behind a code
   block covered only the first row of a line that wrapped.
 

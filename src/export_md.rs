@@ -777,6 +777,8 @@ mod tests {
             end_anchor: None,
             bend: 0.0,
             bend_at: 0.5,
+            bend_l: 0.0,
+            bend_r: 0.0,
         };
         let mut labeled = el(
             1,
