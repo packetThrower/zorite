@@ -506,7 +506,15 @@ jobs:
       # cargo-packager finds the binary at `target/release/`
       # alongside the cargo build it invoked.
       - name: Build .deb + .AppImage
-        run: cargo packager --release -f deb -f appimage
+        # cargo-packager caches AppRun as 0744, and the x86_64 linuxdeploy
+        # appimage plugin now bundles an appimagetool that refuses an AppRun
+        # other users can't run (v0.16.0-beta.1). The cache only exists after
+        # the first attempt, so fix its mode and run again.
+        run: |
+          cargo packager --release -f deb -f appimage || {
+            chmod 0755 ~/.cache/.cargo-packager/AppImage/AppRun-*
+            cargo packager --release -f deb -f appimage
+          }
 
       # Delta updates (#74): cargo-packager has no update-information
       # support, so re-pack the AppImage with appimagetool. `-u` embeds
