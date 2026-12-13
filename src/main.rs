@@ -304,6 +304,9 @@ fn main() {
         // app's slash/indent rebindings (also scoped to "Editor", in
         // `actions::bind_keys`) are registered after and thus tried first.
         zorite_editor::bind_keys(cx);
+        // Tab on a mind-map node: a binding, so GPUI Kit's Root (which binds
+        // Tab for focus traversal) doesn't take it first.
+        gpui_whiteboard::bind_keys(cx);
         actions::bind_keys(cx);
         // View-independent commands, handled at the App level so they work from
         // any focused window. Tab/settings commands are handled per-window on
@@ -381,6 +384,23 @@ pub(crate) fn lock_now(cx: &mut App) {
     // the confirm step) leaves a keyed, open connection stashed. Locking must
     // drop it too, or the derived key outlives the lock it's protecting.
     db::clear_verified();
+    // Unlock puts the main window back where it was, with its tabs, whether
+    // or not Settings → Remember window is on (the Windows test pass found
+    // it reopening centred on Journal).
+    let held = cx
+        .global::<GlobalAppWindows>()
+        .0
+        .iter()
+        .find_map(|(handle, view)| {
+            let tabs = view.upgrade()?.read(cx).main_window_tabs()?;
+            Some((*handle, tabs))
+        });
+    if let Some((handle, tabs)) = held {
+        let bounds = handle
+            .update(cx, |_, window, _| window.window_bounds())
+            .ok();
+        cx.set_global(HeldWindow { bounds, tabs });
+    }
     // Snapshot first, open the unlock window, THEN close the app windows once
     // it exists (`open_window` is async) — the count must never hit zero
     // (Windows exits on the last close).
@@ -394,6 +414,15 @@ pub(crate) fn lock_now(cx: &mut App) {
     })
     .detach();
 }
+
+/// The main window's place and tab set across a lock (see [`lock_now`]),
+/// taken back by the next [`open_main_window`].
+struct HeldWindow {
+    bounds: Option<WindowBounds>,
+    tabs: String,
+}
+
+impl gpui::Global for HeldWindow {}
 
 /// Open the main application window; the task finishes once it is open (or
 /// failed). On failure (no usable graphics device) pop a blocking dialog on
@@ -410,11 +439,18 @@ pub(crate) fn open_main_window(cx: &mut App) -> Task<()> {
             (b, maximized)
         })
         .filter(|(b, _)| cx.displays().iter().any(|d| d.bounds().intersects(b)));
-    let window_bounds = match saved {
-        Some((b, true)) => WindowBounds::Maximized(b),
-        Some((b, false)) => WindowBounds::Windowed(b),
-        None => WindowBounds::Windowed(Bounds::centered(None, size(px(1200.0), px(800.0)), cx)),
+    let held = cx
+        .has_global::<HeldWindow>()
+        .then(|| cx.remove_global::<HeldWindow>());
+    let window_bounds = match (held.as_ref().and_then(|h| h.bounds), saved) {
+        (Some(b), _) => b,
+        (None, Some((b, true))) => WindowBounds::Maximized(b),
+        (None, Some((b, false))) => WindowBounds::Windowed(b),
+        (None, None) => {
+            WindowBounds::Windowed(Bounds::centered(None, size(px(1200.0), px(800.0)), cx))
+        }
     };
+    let held_tabs = held.map(|h| h.tabs);
     let open = cx.open_window(
         WindowOptions {
             window_bounds: Some(window_bounds),
@@ -435,7 +471,7 @@ pub(crate) fn open_main_window(cx: &mut App) -> Task<()> {
             view.update(cx, |this, cx| this.attach_appearance_observer(window, cx));
             // Reopen the saved tab set (Settings → General → Remember window →
             // Open tabs) — also marks this window as the one that persists it.
-            view.update(cx, |this, cx| this.restore_open_tabs(window, cx));
+            view.update(cx, |this, cx| this.restore_open_tabs(held_tabs, window, cx));
             AppView::register_window(&view, window, cx);
             cx.new(|cx| Root::new(view, window, cx))
         },

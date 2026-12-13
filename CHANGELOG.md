@@ -37,6 +37,14 @@ log: <https://github.com/packetThrower/zorite/releases>.
 
 ### Fixed
 
+- **Windows: Tab grows a mind map again.** On a selected mind-map node, Tab
+  moved keyboard focus to the menu instead of adding a child.
+- **Unlocking puts the window back.** After lock and unlock, the window
+  returns where it was with its tabs, instead of centred on Journal.
+- **Continuation lines line up with their item.** In WYSIWYG, a Shift+Enter
+  line's text now starts under the item's text, not a little left of it.
+- **A flowchart's Decision label reads at full size.** It used to shrink to
+  fit a diamond the size of the other nodes.
 - **macOS: custom cursors stay inside Zorite.** Moving the pointer onto another
   app's window kept Zorite's cursor until that app was clicked.
 - **macOS: the window no longer stops repainting** after docking, undocking or

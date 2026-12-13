@@ -1807,12 +1807,20 @@ impl AppView {
     /// Reopen the tabs saved by [`Self::persist_open_tabs`] (startup, main
     /// window only). Entries whose target vanished — a deleted page, a missing
     /// PDF — are skipped silently; the active tab is restored last.
-    pub(crate) fn restore_open_tabs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// `held`: the tab set from before a lock (see `main::lock_now`), which
+    /// wins over the open-tabs sidecar and needs no setting.
+    pub(crate) fn restore_open_tabs(
+        &mut self,
+        held: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.is_main_window = true;
-        if !crate::paths::open_tabs_enabled() {
-            return;
-        }
-        let Some(data) = crate::paths::load_open_tabs() else {
+        let Some(data) = held.or_else(|| {
+            crate::paths::open_tabs_enabled()
+                .then(crate::paths::load_open_tabs)
+                .flatten()
+        }) else {
             return;
         };
         let mut active = 0usize;

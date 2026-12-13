@@ -177,4 +177,4 @@ cargo test --workspace          # run the tests
 ```
 
 The first `cargo build` compiles gpui's full dependency graph and takes a few
-minutes; incremental builds are fast.
+minutes; incremental builds are fast. It needs stable Rust 1.100 or newer (`rustup update`).

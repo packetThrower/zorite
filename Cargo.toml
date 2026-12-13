@@ -2,6 +2,9 @@
 name = "zorite"
 version = "0.1.0"
 edition = "2024"
+# GPUI Kit 0.13 (gpui-pre 0.3.16) uses features stabilized in 1.100; older
+# toolchains fail deep in gpui with E0658, this names the real problem.
+rust-version = "1.100"
 description = "A local-first outliner and daily-journal note app (Logseq-style)."
 license = "GPL-3.0-or-later"
 authors = ["packetThrower"]
@@ -75,11 +78,11 @@ ratex-gpui = { version = "0.4.2", features = ["editor"] }
 gpui-pdf = { version = "0.8.3", features = ["markup", "search", "forms"] }
 
 # Our own infinite-canvas whiteboard, packetThrower/gpui-whiteboard.
-gpui-whiteboard = "0.7.0"
+gpui-whiteboard = "0.7.1"
 
 # Our from-scratch text editor — replaces gpui-component's Input across the note
 # body editors (native spell-check + custom menus). packetThrower/zorite-editor.
-zorite-editor = "0.11.15"
+zorite-editor = "0.11.16"
 
 # Native OS spell-check (NSSpellChecker / ISpellChecker), feeding the editor's
 # diagnostics; a no-op on Linux. packetThrower/os-spellcheck.

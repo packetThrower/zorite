@@ -316,8 +316,8 @@ cargo test --workspace          # run the tests
 ```
 
 The first `cargo build` compiles gpui's full dependency graph and takes a few
-minutes; incremental builds are fast. Toolchain: a recent stable Rust (via
-[rustup](https://rustup.rs/)). Platform libraries:
+minutes; incremental builds are fast. Toolchain: stable Rust 1.100 or newer (via
+[rustup](https://rustup.rs/); GPUI Kit 0.13 needs it). Platform libraries:
 
 - **macOS**: Xcode command-line tools (`xcode-select --install`).
 - **Debian / Ubuntu**: `sudo apt install libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev libxcb1-dev libxcb-randr0-dev libxcb-xkb-dev libxcb-cursor-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-render0-dev libfontconfig1-dev libfreetype-dev pkg-config`
