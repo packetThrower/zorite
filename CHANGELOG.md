@@ -31,6 +31,9 @@ log: <https://github.com/packetThrower/zorite/releases>.
 - **Wrap a selection as you type.** With text selected, typing `*`, `` ` ``,
   `(`, `[` or `{` wraps it instead of replacing it, so `*` twice makes it
   bold (#228).
+- **Extend / Shrink Selection.** Alt+Up grows the selection step by step —
+  word, inside brackets or emphasis, the pair, the line's text, the
+  paragraph or code block, the note — and Alt+Down steps back.
 
 ### Fixed
 
