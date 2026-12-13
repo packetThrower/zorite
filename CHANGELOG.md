@@ -24,6 +24,13 @@ log: <https://github.com/packetThrower/zorite/releases>.
 - **Windows cursor packs (beta).** Importing a folder with an `install.inf`
   and `.cur` / `.ani` files adds it as a cursor theme; animated cursors move
   on Linux and show their first frame on macOS and Windows.
+- **Multi-line list items.** Shift+Enter (or Ctrl+Enter) starts a new line
+  inside a list item, indented to its text; Enter there opens the next item,
+  and Backspace on an empty bullet or continuation line goes back to the line
+  above in one press (#227).
+- **Wrap a selection as you type.** With text selected, typing `*`, `` ` ``,
+  `(`, `[` or `{` wraps it instead of replacing it, so `*` twice makes it
+  bold (#228).
 
 ### Fixed
 
