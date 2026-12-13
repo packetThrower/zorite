@@ -3207,9 +3207,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-whiteboard"
-version = "0.7.0"
+version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "509b54b754df7a122d45b6f61c41375cd18a35357b27db176b33b13c2f7121da"
+checksum = "bd60b179de266fafb8b6746488d27f22dc1e92699489f5b5aa3c04cac233f188"
 dependencies = [
  "gpui-pre",
  "log",
@@ -10646,9 +10646,9 @@ dependencies = [
 
 [[package]]
 name = "zorite-editor"
-version = "0.11.15"
+version = "0.11.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2194e89070f46ee83c85f7657e3c641053724e9a69fd5d182cd174ef6a7c070"
+checksum = "b372d84507b7ee8764f74bde7ce9a3e7ecf2f8d20871402559cb9d71a76a8871"
 dependencies = [
  "gpui-bidi",
  "gpui-pre",

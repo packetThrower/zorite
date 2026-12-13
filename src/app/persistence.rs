@@ -166,6 +166,20 @@ impl AppView {
         if !self.is_main_window || !crate::paths::open_tabs_enabled() {
             return;
         }
+        let out = self.serialize_tabs();
+        if out != self.last_tabs_saved {
+            crate::paths::save_open_tabs(&out);
+            self.last_tabs_saved = out;
+        }
+    }
+
+    /// The main window's tab set, in the open-tabs sidecar's format; `None`
+    /// for any other window.
+    pub(crate) fn main_window_tabs(&self) -> Option<String> {
+        self.is_main_window.then(|| self.serialize_tabs())
+    }
+
+    fn serialize_tabs(&self) -> String {
         let mut out = format!("active {}\n", self.active);
         for tab in &self.tabs {
             match &tab.kind {
@@ -178,10 +192,7 @@ impl AppView {
                 TabKind::Properties => out.push_str("properties\n"),
             }
         }
-        if out != self.last_tabs_saved {
-            crate::paths::save_open_tabs(&out);
-            self.last_tabs_saved = out;
-        }
+        out
     }
 
     /// Re-save the tab set even if unchanged — the Settings switch just turned
