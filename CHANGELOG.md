@@ -9,6 +9,13 @@ log: <https://github.com/packetThrower/zorite/releases>.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-15
+
+Mind maps grow from the keyboard, whiteboard lines bend into waves, and boards
+get a real multi-select. In the editor, list items can span several lines,
+typing a bracket or `*` wraps the selection, and long notes scroll smoothly.
+Underneath, Zorite moves to GPUI Kit 0.13.
+
 ### Added
 
 - **Wavy lines on whiteboards.** A selected line has three bend dots: the
@@ -41,8 +48,6 @@ log: <https://github.com/packetThrower/zorite/releases>.
   moved keyboard focus to the menu instead of adding a child.
 - **Unlocking puts the window back.** After lock and unlock, the window
   returns where it was with its tabs, instead of centred on Journal.
-- **Continuation lines line up with their item.** In WYSIWYG, a Shift+Enter
-  line's text now starts under the item's text, not a little left of it.
 - **A flowchart's Decision label reads at full size.** It used to shrink to
   fit a diamond the size of the other nodes.
 - **macOS: custom cursors stay inside Zorite.** Moving the pointer onto another
@@ -50,8 +55,8 @@ log: <https://github.com/packetThrower/zorite/releases>.
 - **macOS: the window no longer stops repainting** after docking, undocking or
   waking from a lid-close sleep. Zorite kept taking clicks and typing but showed
   the last frame it drew, so it looked frozen until relaunched. The cause was
-  gpui's new frame timer, which stalls after a screen change; Zorite now uses
-  the older one until gpui fixes it.
+  a gpui frame timer that stalls after a screen change; the new gpui replaces
+  it.
 - **No more crash on a click right after the text changes.** A click or an
   arrow key that landed before the editor had redrawn (just after following a
   link, say) could crash the app on macOS.
