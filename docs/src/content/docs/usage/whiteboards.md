@@ -33,18 +33,27 @@ section, and the words on it show up in search.
 ## Editing elements
 
 Select one element or rubber-band a group, then **move**, **resize**, or
-**rotate** it. Per element you can set the **colour**, **fill**, a **gradient**,
+**rotate** it. `⌘`-click (`Ctrl`-click on Windows and Linux) adds or removes an
+element, and `⌘A` / `Ctrl+A` selects everything; drag anywhere inside the
+selection to move it all. Per element you can set the **colour**, **fill**, a **gradient**,
 and **opacity**, and adjust **z-order** (bring forward / send back) so overlapping
 shapes stack the way you want.
 
-A selected line or arrow has a handle in its middle: drag it to bend the line
-into a curve, or back onto the line to straighten it. Hold **Shift** while
-dragging the handle to move the curve's peak along the line.
+A selected line or arrow has three bend dots. Drag the middle one to bend the
+line into a curve, or back onto the line to straighten it; hold **Shift** while
+dragging to move the curve's peak along the line. The side dots bend it into a
+wave or an S.
 
 **Duplicate** the selection with `⌘D` / `Ctrl+D`, or Option / Alt-drag it to
 drag out a copy; arrows between copied shapes stay attached to the copies. **Group** a
 selection with `⌘G` / `Ctrl+G` (ungroup with `⌘⇧G` / `Ctrl+Shift+G`), or from
 the right-click menu; a group selects, moves and copies as one.
+
+## Mind maps
+
+With a mind-map node selected, `Tab` adds a child and `Enter` a sibling, or
+click the **+** beside it. Copy a branch and paste it onto another node to grow
+it there.
 
 ## Writing on a board
 

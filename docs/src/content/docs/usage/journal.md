@@ -120,11 +120,16 @@ Everything you insert stays editable in place:
   **Delete table**.
 - **Lists and to-dos continue themselves** — press `Enter` and the `-`, `1.`, or
   `- [ ]` marker carries to the next line; press it again on an empty item to end
-  the list. Click a to-do's checkbox to toggle it. Numbered lists display
+  the list. `Shift+Enter` starts a new line inside the same item. Click a
+  to-do's checkbox to toggle it. Numbered lists display
   **Word-style markers by depth** (`1.` → `a.` → `i.`), always counted from 1 —
   indenting with `Tab` starts the nested list over, whatever the raw digits say.
 - **Inline formatting** — select text and press `⌘B` / `⌘I` / `⌘E` (`Ctrl` on
-  Windows and Linux) to wrap it in bold, italic, or inline code.
+  Windows and Linux) to wrap it in bold, italic, or inline code. Typing `*`,
+  `` ` ``, `(`, `[` or `{` over a selection wraps it too, so `*` twice makes it
+  bold.
+- **Extend the selection** — `⌥↑` / `Alt+↑` grows it step by step, from the word
+  to the whole note, and `⌥↓` / `Alt+↓` steps back.
 
 ## Templates
 

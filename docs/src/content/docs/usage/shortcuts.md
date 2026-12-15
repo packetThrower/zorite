@@ -56,10 +56,13 @@ The tab-switch chords are `Ctrl+Tab` / `Ctrl+Shift+Tab` on every platform
 | Duplicate the selection, or the line with nothing selected | `⌘D` / `Ctrl+D` |
 | Duplicate every line the selection touches | `⌘⇧D` / `Ctrl+Shift+D` |
 | Move lines up / down | `⌥⇧↑` `⌥⇧↓` / `Alt+Shift+↑` `Alt+Shift+↓` |
+| Extend / shrink the selection | `⌥↑` `⌥↓` / `Alt+↑` `Alt+↓` |
+| New line inside a list item | `Shift+Enter` |
 | Move by word (add Shift to select) | `⌥←` `⌥→` / `Ctrl+←` `Ctrl+→` |
 | Delete the word before / after | `⌥⌫` `⌥⌦` / `Ctrl+Backspace` `Ctrl+Delete` |
 | Select to start / end of line | `Shift+Home` / `Shift+End` |
-| Start / end of note (add Shift to select) | `Ctrl+Home` / `Ctrl+End` |
+| Start / end of line on macOS (add Shift to select) | `⌘←` / `⌘→` |
+| Start / end of note (add Shift to select) | `⌘↑` `⌘↓` / `Ctrl+Home` `Ctrl+End` |
 
 Click into a note to edit its raw Markdown; click away (or press `Esc` out of the
 slash menu and click out) to re-render. `⌘V` / `Ctrl+V` pastes an image from the
@@ -104,9 +107,12 @@ editing chords act on the current selection.
 | Undo | `⌘Z` / `Ctrl+Z` |
 | Redo | `⌘⇧Z` / `Ctrl+Y` |
 | Copy / Cut / Paste | `⌘C` · `⌘X` · `⌘V` |
+| Select all | `⌘A` / `Ctrl+A` |
+| Add to / remove from the selection | `⌘`-click / `Ctrl`-click |
 | Duplicate selection | `⌘D` / `Ctrl+D` |
 | Group / ungroup | `⌘G` / `⌘⇧G` |
 | Edit the selected text box or shape | `Enter` |
+| Add a child / sibling to a mind-map node | `Tab` / `Enter` |
 | Start / end of text, while editing | `⌘↑` / `⌘↓` (`Ctrl+Home` / `Ctrl+End`) |
 | Bring forward / to front | `⌘]` / `⌘⇧]` |
 | Send backward / to back | `⌘[` / `⌘⇧[` |
